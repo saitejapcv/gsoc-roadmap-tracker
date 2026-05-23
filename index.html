@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSoC Roadmap Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --bg2: #13161e;
+  --bg3: #1a1e28;
+  --bg4: #212536;
+  --border: #2a2f42;
+  --border2: #363d57;
+  --text: #e8eaf0;
+  --text2: #8b91a8;
+  --text3: #565d7a;
+  --purple: #7c6af7;
+  --purple2: #9d8ff8;
+  --purple-dim: rgba(124,106,247,0.12);
+  --teal: #2dd4a0;
+  --teal-dim: rgba(45,212,160,0.12);
+  --coral: #f07060;
+  --coral-dim: rgba(240,112,96,0.12);
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,0.12);
+  --blue: #60a5fa;
+  --blue-dim: rgba(96,165,250,0.12);
+  --green: #4ade80;
+  --green-dim: rgba(74,222,128,0.12);
+  --red: #f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+code,kbd{font-family:'DM Mono',monospace}
+
+/* ── LAYOUT ── */
+.shell{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.logo{padding:24px 20px 16px;border-bottom:1px solid var(--border)}
+.logo-mark{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;letter-spacing:-0.02em;color:var(--text)}
+.logo-mark span{color:var(--purple)}
+.logo-sub{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:2px}
+
+.overall-progress{padding:16px 20px;border-bottom:1px solid var(--border)}
+.op-label{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;display:flex;justify-content:space-between}
+.op-bar{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.op-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--teal));border-radius:3px;transition:width 0.4s ease;width:0%}
+.op-stats{display:flex;gap:12px;margin-top:8px}
+.op-stat{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3)}
+.op-stat span{color:var(--text2)}
+
+.nav-section{padding:12px 20px 4px;font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.1em}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 20px;cursor:pointer;border-left:2px solid transparent;transition:all 0.15s;font-size:13px;color:var(--text2)}
+.nav-item:hover{background:var(--bg3);color:var(--text);border-left-color:var(--border2)}
+.nav-item.active{background:var(--purple-dim);color:var(--purple2);border-left-color:var(--purple)}
+.nav-item .dot{width:6px;height:6px;border-radius:50%;background:var(--border2);flex-shrink:0}
+.nav-item.active .dot,.nav-item.done .dot{background:var(--teal)}
+.nav-item.active .dot{background:var(--purple)}
+.nav-badge{margin-left:auto;font-family:'DM Mono',monospace;font-size:10px;background:var(--bg4);color:var(--text3);padding:2px 6px;border-radius:10px}
+.nav-item.active .nav-badge{background:var(--purple-dim);color:var(--purple2)}
+
+/* ── MAIN ── */
+.main{overflow-y:auto;height:100vh}
+.main::-webkit-scrollbar{width:6px}
+.main::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ── PANELS ── */
+.panel{display:none;padding:32px 40px;max-width:960px}
+.panel.active{display:block}
+
+/* ── DASHBOARD PANEL ── */
+.dash-header{margin-bottom:32px}
+.dash-title{font-size:28px;font-weight:800;letter-spacing:-0.03em;margin-bottom:6px}
+.dash-title span{color:var(--purple)}
+.dash-sub{font-size:14px;color:var(--text2)}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px}
+.kpi-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;margin-bottom:2px}
+.kpi-lbl{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace}
+
+.phase-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+.phase-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px}
+.phase-card-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.phase-pill{font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px;font-family:'DM Mono',monospace}
+.phase-title{font-size:14px;font-weight:600}
+.phase-progress{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-bottom:8px}
+.phase-fill{height:100%;border-radius:2px;transition:width 0.4s}
+.phase-meta{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace}
+
+.org-strip{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap}
+.org-pill{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:8px 14px;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s}
+.org-pill:hover{border-color:var(--border2)}
+.org-dot{width:8px;height:8px;border-radius:50%}
+
+/* ── ROADMAP PANEL ── */
+.roadmap-controls{display:flex;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.filter-btn{font-size:12px;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+.filter-btn:hover{border-color:var(--border2);color:var(--text)}
+.filter-btn.active{background:var(--purple-dim);border-color:var(--purple);color:var(--purple2)}
+
+.month-section{margin-bottom:32px}
+.month-header-row{display:flex;align-items:center;gap:14px;margin-bottom:16px;cursor:pointer}
+.month-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);background:var(--bg3);border:1px solid var(--border);padding:4px 10px;border-radius:6px}
+.month-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700}
+.month-prog{margin-left:auto;font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)}
+.month-toggle{color:var(--text3);transition:transform 0.2s;font-size:14px}
+.month-section.collapsed .month-toggle{transform:rotate(-90deg)}
+.month-section.collapsed .weeks-container{display:none}
+
+.week-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden;transition:border-color 0.15s}
+.week-card:hover{border-color:var(--border2)}
+.week-card.all-done{border-color:rgba(74,222,128,0.3);background:rgba(74,222,128,0.03)}
+.week-header-row{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer}
+.week-label-pill{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;padding:2px 8px;border-radius:10px;flex-shrink:0}
+.week-focus{font-size:13px;font-weight:500;flex:1}
+.week-progress-mini{display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--text3)}
+.week-dots{display:flex;gap:3px}
+.week-dot{width:6px;height:6px;border-radius:50%;background:var(--bg4);transition:background 0.2s}
+.week-dot.done{background:var(--teal)}
+.week-chevron{color:var(--text3);font-size:12px;transition:transform 0.2s;flex-shrink:0}
+.week-card.open .week-chevron{transform:rotate(180deg)}
+.week-body{display:none;border-top:1px solid var(--border);padding:14px 16px}
+.week-card.open .week-body{display:block}
+
+.task-item{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.task-item:last-child{border-bottom:none;padding-bottom:0}
+.task-item:hover .task-text{color:var(--text)}
+.task-check{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s;margin-top:1px}
+.task-check.checked{background:var(--teal);border-color:var(--teal)}
+.task-check.checked::after{content:'✓';font-size:11px;color:#000;font-weight:700}
+.task-text{font-size:13px;color:var(--text2);line-height:1.5;transition:color 0.15s}
+.task-text.done-text{text-decoration:line-through;color:var(--text3)}
+
+.week-resources{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.wr-label{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.resource-links{display:flex;flex-wrap:wrap;gap:6px}
+.res-link{font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);color:var(--text2);text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:all 0.15s;font-family:'DM Mono',monospace}
+.res-link:hover{border-color:var(--purple);color:var(--purple2);background:var(--purple-dim)}
+.res-link::after{content:'↗';font-size:9px;opacity:0.6}
+
+/* ── ORGS PANEL ── */
+.orgs-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.org-card-top{padding:18px 20px;border-bottom:1px solid var(--border)}
+.org-card-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:2px}
+.org-card-sub{font-size:12px;color:var(--text3)}
+.org-card-badges{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.org-badge{font-size:10px;font-weight:600;padding:3px 9px;border-radius:10px;font-family:'DM Mono',monospace}
+.org-card-body{padding:16px 20px}
+.org-meta-row{display:flex;gap:6px;align-items:center;margin-bottom:8px;font-size:12px;color:var(--text2)}
+.org-meta-label{color:var(--text3);font-family:'DM Mono',monospace;font-size:11px;min-width:80px}
+.skill-tags{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.skill-tag{font-size:11px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:3px 8px;color:var(--text2);font-family:'DM Mono',monospace}
+.org-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.year-target{font-size:10px;font-family:'DM Mono',monospace;font-weight:600;padding:3px 10px;border-radius:4px;display:inline-block;margin-bottom:12px}
+
+/* ── RESOURCES PANEL ── */
+.resources-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.res-category{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px}
+.res-cat-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.res-cat-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.res-cat-title{font-size:14px;font-weight:600}
+.res-list{display:flex;flex-direction:column;gap:6px}
+.res-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);text-decoration:none;color:var(--text2);font-size:12px;transition:all 0.15s}
+.res-item:hover{border-color:var(--purple);color:var(--text);background:var(--purple-dim)}
+.res-item-name{flex:1;font-size:12px}
+.res-item-type{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-left:auto}
+
+/* ── SKILLS PANEL ── */
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+.skill-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px}
+.skill-name{font-size:13px;font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.skill-level{font-family:'DM Mono',monospace;font-size:10px}
+.skill-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.skill-fill{height:100%;border-radius:2px;transition:width 0.6s ease}
+.skill-desc{font-size:11px;color:var(--text3);margin-top:6px}
+
+/* ── PANEL HEADER ── */
+.panel-heading{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:4px;letter-spacing:-0.02em}
+.panel-sub{font-size:13px;color:var(--text2);margin-bottom:24px}
+.panel-divider{height:1px;background:var(--border);margin:24px 0}
+
+/* ── MISC ── */
+.tag{font-size:10px;font-family:'DM Mono',monospace;font-weight:500;padding:2px 8px;border-radius:4px}
+.milestone-banner{background:var(--bg3);border:1px solid var(--border2);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:10px 14px;margin-top:14px;font-size:12px;color:var(--text2)}
+.milestone-banner strong{color:var(--amber);font-family:'DM Mono',monospace;font-size:10px;display:block;margin-bottom:2px;text-transform:uppercase;letter-spacing:0.08em}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.panel.active{animation:fadeUp 0.25s ease}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">GSoC<span>.</span>Track</div>
+    <div class="logo-sub">12-month roadmap tracker</div>
+  </div>
+  <div class="overall-progress">
+    <div class="op-label"><span>Overall progress</span><span id="pct-label">0%</span></div>
+    <div class="op-bar"><div class="op-fill" id="overall-bar"></div></div>
+    <div class="op-stats">
+      <div class="op-stat"><span id="done-count">0</span> done</div>
+      <div class="op-stat"><span id="total-count">0</span> total</div>
+      <div class="op-stat"><span id="weeks-left">48</span> wks left</div>
+    </div>
+  </div>
+  <div class="nav-section">Navigation</div>
+  <div class="nav-item active" onclick="showPanel('dash',this)"><div class="dot"></div>Dashboard<span class="nav-badge">Home</span></div>
+  <div class="nav-item" onclick="showPanel('roadmap',this)"><div class="dot"></div>Roadmap<span class="nav-badge" id="road-badge">48w</span></div>
+  <div class="nav-item" onclick="showPanel('orgs',this)"><div class="dot"></div>Organisations<span class="nav-badge">5</span></div>
+  <div class="nav-item" onclick="showPanel('resources',this)"><div class="dot"></div>Resources<span class="nav-badge">40+</span></div>
+  <div class="nav-item" onclick="showPanel('skills',this)"><div class="dot"></div>Skills tracker</div>
+  <div class="nav-item" onclick="showPanel('prs',this)"><div class="dot"></div>PR Tracker<span class="nav-badge" id="pr-count-badge">0</span></div>
+  <div class="nav-section" style="margin-top:8px">Phases</div>
+  <div class="nav-item" onclick="showPanel('roadmap',this);setTimeout(()=>scrollToMonth(1),100)"><div class="dot"></div>Phase 1 — Foundations<span class="nav-badge">M1–3</span></div>
+  <div class="nav-item" onclick="showPanel('roadmap',this);setTimeout(()=>scrollToMonth(4),100)"><div class="dot"></div>Phase 2 — Contribute<span class="nav-badge">M4–6</span></div>
+  <div class="nav-item" onclick="showPanel('roadmap',this);setTimeout(()=>scrollToMonth(7),100)"><div class="dot"></div>Phase 3 — Proposals<span class="nav-badge">M7–9</span></div>
+  <div class="nav-item" onclick="showPanel('roadmap',this);setTimeout(()=>scrollToMonth(10),100)"><div class="dot"></div>Phase 4 — Year 2 prep<span class="nav-badge">M10–12</span></div>
+  <div style="padding:12px 20px;margin-top:auto;border-top:1px solid var(--border)">
+    <button onclick="resetAll()" style="width:100%;background:transparent;border:1px solid var(--border);color:var(--text3);font-size:11px;padding:7px;border-radius:6px;cursor:pointer;font-family:'DM Mono',monospace">Reset all progress</button>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main" id="main-scroll">
+
+<!-- ══ DASHBOARD ══ -->
+<div class="panel active" id="panel-dash">
+  <div class="dash-header">
+    <h1 class="dash-title">Your GSoC <span>Journey</span></h1>
+    <p class="dash-sub">B.Tech Year 1 → Open Source Contributor → GSoC Selected</p>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-val" id="kpi-done" style="color:var(--teal)">0</div><div class="kpi-lbl">Tasks done</div></div>
+    <div class="kpi"><div class="kpi-val" id="kpi-prs" style="color:var(--purple2)">0</div><div class="kpi-lbl">PRs opened (target 15)</div></div>
+    <div class="kpi"><div class="kpi-val" id="kpi-weeks" style="color:var(--amber)">0</div><div class="kpi-lbl">Weeks completed</div></div>
+    <div class="kpi"><div class="kpi-val" id="kpi-orgs" style="color:var(--coral)">0/5</div><div class="kpi-lbl">Orgs contributed to</div></div>
+  </div>
+
+  <div class="phase-grid">
+    <div class="phase-card">
+      <div class="phase-card-header"><span class="phase-pill" style="background:var(--purple-dim);color:var(--purple2)">Phase 1</span><span class="phase-title">Foundations</span></div>
+      <div class="phase-progress"><div class="phase-fill" id="ph1-bar" style="background:var(--purple);width:0%"></div></div>
+      <div class="phase-meta"><span id="ph1-pct">0%</span> · Months 1–3 · Python, NumPy, TF, Security basics</div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-card-header"><span class="phase-pill" style="background:var(--teal-dim);color:var(--teal)">Phase 2</span><span class="phase-title">Contribute</span></div>
+      <div class="phase-progress"><div class="phase-fill" id="ph2-bar" style="background:var(--teal);width:0%"></div></div>
+      <div class="phase-meta"><span id="ph2-pct">0%</span> · Months 4–6 · OWASP, scikit-learn, TensorFlow PRs</div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-card-header"><span class="phase-pill" style="background:var(--blue-dim);color:var(--blue)">Phase 3</span><span class="phase-title">Proposals</span></div>
+      <div class="phase-progress"><div class="phase-fill" id="ph3-bar" style="background:var(--blue);width:0%"></div></div>
+      <div class="phase-meta"><span id="ph3-pct">0%</span> · Months 7–9 · Write + submit 3 proposals</div>
+    </div>
+    <div class="phase-card">
+      <div class="phase-card-header"><span class="phase-pill" style="background:var(--coral-dim);color:var(--coral)">Phase 4</span><span class="phase-title">Year 2 prep</span></div>
+      <div class="phase-progress"><div class="phase-fill" id="ph4-bar" style="background:var(--coral);width:0%"></div></div>
+      <div class="phase-meta"><span id="ph4-pct">0%</span> · Months 10–12 · Honeynet, Mozilla, advanced skills</div>
+    </div>
+  </div>
+
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:28px">
+    <div style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px">Organisation status</div>
+    <div class="org-strip" id="org-strip-dash"></div>
+  </div>
+
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px">
+    <div style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:14px">Key principles</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div style="background:var(--bg3);border-radius:8px;padding:12px;border-left:3px solid var(--purple)"><div style="font-size:12px;font-weight:600;margin-bottom:4px">Contribute before ready</div><div style="font-size:11px;color:var(--text3)">A small PR now beats a big PR later. Review teaches more than tutorials.</div></div>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px;border-left:3px solid var(--teal)"><div style="font-size:12px;font-weight:600;margin-bottom:4px">Read more code than you write</div><div style="font-size:11px;color:var(--text3)">For every hour writing, spend two reading merged PRs in your org.</div></div>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px;border-left:3px solid var(--blue)"><div style="font-size:12px;font-weight:600;margin-bottom:4px">Your proposal is your interview</div><div style="font-size:11px;color:var(--text3)">5 merged PRs + realistic plan beats a polished proposal from a stranger.</div></div>
+      <div style="background:var(--bg3);border-radius:8px;padding:12px;border-left:3px solid var(--amber)"><div style="font-size:12px;font-weight:600;margin-bottom:4px">Community presence matters</div><div style="font-size:11px;color:var(--text3)">Review others' PRs, answer issues. Mentors advocate for people they know.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ROADMAP ══ -->
+<div class="panel" id="panel-roadmap">
+  <h2 class="panel-heading">12-Month Roadmap</h2>
+  <p class="panel-sub">Click any week to expand tasks. Check off tasks as you complete them — progress saves automatically.</p>
+  <div class="roadmap-controls">
+    <button class="filter-btn active" onclick="filterMonths('all',this)">All months</button>
+    <button class="filter-btn" onclick="filterMonths('phase1',this)">Phase 1</button>
+    <button class="filter-btn" onclick="filterMonths('phase2',this)">Phase 2</button>
+    <button class="filter-btn" onclick="filterMonths('phase3',this)">Phase 3</button>
+    <button class="filter-btn" onclick="filterMonths('phase4',this)">Phase 4</button>
+  </div>
+  <div id="roadmap-content"></div>
+</div>
+
+<!-- ══ ORGS ══ -->
+<div class="panel" id="panel-orgs">
+  <h2 class="panel-heading">Organisation Profiles</h2>
+  <p class="panel-sub">Deep dives into all 5 GSoC organisations. Year 1 targets first, Year 2 stretch targets below.</p>
+  <div class="orgs-grid" id="orgs-grid"></div>
+</div>
+
+<!-- ══ RESOURCES ══ -->
+<div class="panel" id="panel-resources">
+  <h2 class="panel-heading">Resource Library</h2>
+  <p class="panel-sub">All learning resources organised by skill area. Every link is direct and ready to open.</p>
+  <div class="resources-grid" id="resources-grid"></div>
+</div>
+
+<!-- ══ SKILLS ══ -->
+<div class="panel" id="panel-skills">
+  <h2 class="panel-heading">Skills Tracker</h2>
+  <p class="panel-sub">Your skill progress is auto-calculated from completed tasks. Complete tasks in the Roadmap to see these fill up.</p>
+  <div class="skills-grid" id="skills-grid"></div>
+</div>
+
+
+<!-- PR TRACKER PANEL -->
+<div class="panel" id="panel-prs">
+  <h2 class="panel-heading">PR Tracker</h2>
+  <p class="panel-sub">Log every pull request you open across all 5 organisations. Build your evidence list for the GSoC proposal.</p>
+  <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;align-items:center">
+    <select id="pr-org" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none">
+      <option value="">Select org…</option>
+      <option>OWASP</option><option>scikit-learn</option><option>TensorFlow</option><option>Honeynet Project</option><option>Mozilla</option>
+    </select>
+    <input id="pr-title" placeholder="PR title / description" style="flex:1;min-width:160px;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none">
+    <input id="pr-url" placeholder="PR URL (optional)" style="width:200px;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none">
+    <select id="pr-status" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none">
+      <option value="open">Open</option><option value="review">In Review</option><option value="merged">Merged ✓</option><option value="closed">Closed</option>
+    </select>
+    <button onclick="addPR()" style="background:var(--purple);color:#fff;border:none;padding:8px 20px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;cursor:pointer">+ Add PR</button>
+  </div>
+  <div id="pr-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px"></div>
+  <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px">PRs by organisation</div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px" id="pr-org-stats"></div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ── DATA ──
+const MONTHS = [
+  { id:1, phase:1, name:'Python mastery + Git + environment setup', color:'var(--purple)', phaseColor:'phase1',
+    weeks:[
+      { id:'w1', label:'Week 1', focus:'Python core language', color:'var(--purple)',
+        tasks:['Master data types, control flow, functions, and variable scope','List comprehensions, generators, and iterators in depth','Lambda, map, filter, zip — functional Python patterns','Practice: solve 20 HackerRank Python Easy problems to solidify basics'],
+        resources:[{n:'HackerRank Python',u:'https://www.hackerrank.com/domains/python'},{n:'Python Official Docs',u:'https://docs.python.org/3/tutorial/'},{n:'Exercism Python Track',u:'https://exercism.org/tracks/python'},{n:'Real Python',u:'https://realpython.com'}]
+      },
+      { id:'w2', label:'Week 2', focus:'Python OOP + standard library', color:'var(--purple)',
+        tasks:['Classes, inheritance, dunder methods, dataclasses','Decorators, context managers, and the property descriptor','stdlib: os, sys, pathlib, json, re, collections, itertools','Mini project: build a CLI tool using argparse with subcommands'],
+        resources:[{n:'Real Python OOP guide',u:'https://realpython.com/python3-object-oriented-programming/'},{n:'Python stdlib reference',u:'https://docs.python.org/3/library/'},{n:'Fluent Python (sample)',u:'https://www.oreilly.com/library/view/fluent-python-2nd/9781492056348/'}]
+      },
+      { id:'w3', label:'Week 3', focus:'Git + GitHub workflow', color:'var(--purple)',
+        tasks:['git clone, branch, add, commit, push, pull — drill daily workflow','Merge vs rebase, cherry-pick, resolving conflicts hands-on','GitHub: fork, PR, code review etiquette, issue labels, milestones','Exercise: fork a public repo, make a change, open a real pull request'],
+        resources:[{n:'Learn Git Branching',u:'https://learngitbranching.js.org'},{n:'Pro Git Book (free)',u:'https://git-scm.com/book/en/v2'},{n:'GitHub Skills',u:'https://skills.github.com'},{n:'Oh My Git! game',u:'https://ohmygit.org'}]
+      },
+      { id:'w4', label:'Week 4', focus:'Dev environment + Linux CLI', color:'var(--purple)',
+        tasks:['Linux CLI: grep, awk, sed, curl, pipes, redirects — use daily','virtualenv, pip, requirements.txt, pyproject.toml setup','VS Code or Neovim setup with flake8 and black linting','Docker: run containers, write a Dockerfile, docker-compose basics'],
+        resources:[{n:'MIT Missing Semester',u:'https://missing.csail.mit.edu'},{n:'Linux Journey',u:'https://linuxjourney.com'},{n:'Docker Official Docs',u:'https://docs.docker.com/get-started/'},{n:'Dockerfile best practices',u:'https://docs.docker.com/develop/develop-images/dockerfile_best-practices/'}],
+        milestone:'Month 1 milestone: Push a Python CLI project to GitHub with a proper README and passing tests'
+      }
+    ]
+  },
+  { id:2, phase:1, name:'NumPy + data science stack + ML fundamentals', color:'var(--teal)', phaseColor:'phase1',
+    weeks:[
+      { id:'w5', label:'Week 5', focus:'NumPy deep dive', color:'var(--teal)',
+        tasks:['Array creation, dtypes, indexing, slicing — every method practiced','Broadcasting rules — understand deeply, not just memorise the pattern','Linear algebra with np.linalg: matrix multiply, SVD, eigenvalues','Complete the numpy-100 exercises on GitHub (all 100)'],
+        resources:[{n:'NumPy for Absolute Beginners',u:'https://numpy.org/doc/stable/user/absolute_beginners.html'},{n:'numpy-100 exercises',u:'https://github.com/rougier/numpy-100'},{n:'NumPy official docs',u:'https://numpy.org/doc/stable/'},{n:'Kaggle NumPy tutorial',u:'https://www.kaggle.com/code/legendadnan/numpy-tutorial-for-beginners-data-science'}]
+      },
+      { id:'w6', label:'Week 6', focus:'pandas + matplotlib + seaborn', color:'var(--teal)',
+        tasks:['DataFrame creation, .loc/.iloc indexing, groupby, agg operations','Merging, reshaping, pivot tables, handling missing data cleanly','Plotting distributions, correlations, time series with matplotlib/seaborn','Mini project: EDA on a Kaggle dataset — publish a notebook publicly'],
+        resources:[{n:'pandas official docs',u:'https://pandas.pydata.org/docs/'},{n:'Kaggle Learn pandas',u:'https://www.kaggle.com/learn/pandas'},{n:'Seaborn gallery',u:'https://seaborn.pydata.org/examples/'},{n:'matplotlib tutorials',u:'https://matplotlib.org/stable/tutorials/index.html'}]
+      },
+      { id:'w7', label:'Week 7', focus:'ML fundamentals I — theory + sklearn', color:'var(--teal)',
+        tasks:['Supervised vs unsupervised, overfitting, bias-variance tradeoff understood','Implement linear regression from scratch in NumPy using gradient descent','Logistic regression and decision boundaries — derive the cost function','scikit-learn API: fit/predict/score pattern — apply to 3 different datasets'],
+        resources:[{n:'scikit-learn User Guide',u:'https://scikit-learn.org/stable/user_guide.html'},{n:'Google ML Crash Course',u:'https://developers.google.com/machine-learning/crash-course'},{n:'Kaggle Intro to ML',u:'https://www.kaggle.com/learn/intro-to-machine-learning'},{n:'StatQuest YouTube',u:'https://www.youtube.com/@statquest'}]
+      },
+      { id:'w8', label:'Week 8', focus:'ML fundamentals II — evaluation + pipelines', color:'var(--teal)',
+        tasks:['Classification: k-NN, SVM, decision trees, random forest — tune hyperparameters with GridSearchCV','Model evaluation: cross-validation, precision/recall/F1, ROC-AUC — understand each metric','Preprocessing: StandardScaler, OneHotEncoder, build a full sklearn Pipeline','Kaggle: complete one end-to-end competition notebook and publish it publicly'],
+        resources:[{n:'Hands-On ML (free notebooks)',u:'https://github.com/ageron/handson-ml3'},{n:'Kaggle competitions',u:'https://www.kaggle.com/competitions'},{n:'scikit-learn Pipeline guide',u:'https://scikit-learn.org/stable/modules/compose.html'}],
+        milestone:'Month 2 milestone: Published Kaggle notebook with full sklearn Pipeline and proper evaluation metrics'
+      }
+    ]
+  },
+  { id:3, phase:1, name:'Deep learning + TensorFlow + web security + networking', color:'var(--blue)', phaseColor:'phase1',
+    weeks:[
+      { id:'w9', label:'Week 9', focus:'Deep learning theory', color:'var(--blue)',
+        tasks:['Neural networks: forward pass, activation functions (ReLU, sigmoid, softmax)','Backpropagation — derive it manually at least once to truly understand the chain rule','Optimisers: SGD, momentum, Adam, RMSProp — when to use each and why','Watch all 4 3Blue1Brown neural network videos (about 1 hour total)'],
+        resources:[{n:'3Blue1Brown Neural Nets',u:'https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi'},{n:'Neural Networks from Scratch',u:'https://nnfs.io'},{n:'Deep Learning Book (free)',u:'https://www.deeplearningbook.org'},{n:'Andrej Karpathy lectures',u:'https://karpathy.ai/zero-to-hero.html'}]
+      },
+      { id:'w10', label:'Week 10', focus:'TensorFlow + Keras API', color:'var(--blue)',
+        tasks:['Tensors, operations, variables — eager vs graph execution — understand both modes','Sequential, Functional, and Subclassing APIs — build a model with each','Custom layers, custom training loop with GradientTape, @tf.function tracing','Train a CNN on CIFAR-10, log all metrics to TensorBoard, evaluate on test set'],
+        resources:[{n:'TF Official Tutorials',u:'https://www.tensorflow.org/tutorials'},{n:'Keras API Reference',u:'https://keras.io/api/'},{n:'TF GradientTape Guide',u:'https://www.tensorflow.org/guide/advanced_autodiff'},{n:'TF quickstart',u:'https://www.tensorflow.org/tutorials/quickstart/beginner'}]
+      },
+      { id:'w11', label:'Week 11', focus:'Web security fundamentals', color:'var(--blue)',
+        tasks:['OWASP Top 10: read every entry with real exploit examples — do not skim','Set up DVWA locally, exploit SQL injection, reflected XSS, and CSRF attacks in a safe environment','Burp Suite Community: intercept requests, use Repeater, run passive scan on DVWA','Python requests: build an HTTP form submitter and a basic login brute-force tester (on your own lab only)'],
+        resources:[{n:'OWASP Top 10',u:'https://owasp.org/www-project-top-ten/'},{n:'PortSwigger Web Academy',u:'https://portswigger.net/web-security'},{n:'TryHackMe Web Fundamentals',u:'https://tryhackme.com/path/outline/web'},{n:'DVWA GitHub',u:'https://github.com/digininja/DVWA'}]
+      },
+      { id:'w12', label:'Week 12', focus:'Networking fundamentals', color:'var(--blue)',
+        tasks:['TCP/IP model, DNS resolution, HTTP/HTTPS, TLS handshake — trace each step','Socket programming in Python: build a TCP echo server and a simple UDP broadcaster','Wireshark: capture live traffic, filter by protocol, fully analyse a 3-way handshake','Linux networking: netstat, ss, nmap, traceroute, dig, curl -v — use each on real hosts'],
+        resources:[{n:"Beej's Guide to Networking",u:'https://beej.us/guide/bgnet/'},{n:'Wireshark Official Docs',u:'https://www.wireshark.org/docs/'},{n:'TryHackMe Pre-Security',u:'https://tryhackme.com/path/outline/presecurity'},{n:'HackTheBox',u:'https://www.hackthebox.com'}],
+        milestone:'Month 3 milestone: TF CNN running locally + DVWA exploitation walkthrough documented in a private GitHub repo'
+      }
+    ]
+  },
+  { id:4, phase:2, name:'Read codebases + first OWASP contributions', color:'var(--purple)', phaseColor:'phase2',
+    weeks:[
+      { id:'w13', label:'Week 13', focus:'Read OWASP codebase deeply', color:'var(--purple)',
+        tasks:['Fork OWASP ZAP or Juice Shop on GitHub, set up dev environment following CONTRIBUTING.md exactly','Read 15 closed PRs with reviewer comments — understand the feedback culture and quality bar','Map the codebase folder by folder: write a short note on what each module does','Run the full test suite locally and understand how CI/CD is structured'],
+        resources:[{n:'OWASP ZAP GitHub',u:'https://github.com/zaproxy/zaproxy'},{n:'OWASP Juice Shop',u:'https://github.com/juice-shop/juice-shop'},{n:'OWASP CONTRIBUTING',u:'https://github.com/zaproxy/zaproxy/blob/main/CONTRIBUTING.md'},{n:'OWASP Good First Issues',u:'https://github.com/search?q=org%3AOWASP+label%3A%22good+first+issue%22&type=issues'}]
+      },
+      { id:'w14', label:'Week 14', focus:'OWASP PR #1', color:'var(--purple)',
+        tasks:['Find an open "good first issue" — documentation fix or missing test is ideal for first PR','Make the fix locally, run all related tests, ensure every CI check passes','Open PR with a clear title, body describing what you changed and why, and a link to the issue','Respond to any reviewer feedback within 24 hours — be grateful, specific, and patient'],
+        resources:[{n:'How to write a good PR',u:'https://github.blog/developer-skills/github/how-to-write-the-perfect-pull-request/'},{n:'OWASP open first issues',u:'https://github.com/search?q=org%3AOWASP+label%3A%22good+first+issue%22&type=issues'}]
+      },
+      { id:'w15', label:'Week 15', focus:'OWASP community engagement', color:'var(--purple)',
+        tasks:['Join OWASP Slack and the relevant project channel (ZAP or Juice Shop)','Introduce yourself: one clear message with your background, what you are working on, and your interest in GSoC','Attend an OWASP chapter meeting or online event — check owasp.org/chapters','Comment helpfully on 3 open issues: reproduce bugs, add context, ask clarifying questions'],
+        resources:[{n:'OWASP Slack',u:'https://owasp.slack.com'},{n:'OWASP Chapters Map',u:'https://owasp.org/chapters/'},{n:'OWASP GSoC page',u:'https://owasp.org/www-community/initiatives/gsoc/'},{n:'Open Source Etiquette',u:'https://opensource.guide/how-to-contribute/#communicating-effectively'}]
+      },
+      { id:'w16', label:'Week 16', focus:'OWASP PR #2 — real code change', color:'var(--purple)',
+        tasks:['Pick a confirmed bug — not just documentation this time, a real code issue','Trace the bug through the code to its root cause before touching anything','Fix it and write a regression test that proves the bug is gone and prevents it returning','Research past OWASP GSoC idea lists to start identifying what you could propose'],
+        resources:[{n:'OWASP open bugs',u:'https://github.com/search?q=org%3AOWASP+label%3Abug+is%3Aopen&type=issues'},{n:'OWASP GSoC archive',u:'https://owasp.org/www-community/initiatives/gsoc/gsoc_archive'}],
+        milestone:'Month 4 milestone: 2 OWASP PRs submitted, active in Slack, org mailing list joined'
+      }
+    ]
+  },
+  { id:5, phase:2, name:'scikit-learn contributions + TensorFlow internals', color:'var(--teal)', phaseColor:'phase2',
+    weeks:[
+      { id:'w17', label:'Week 17', focus:'scikit-learn codebase immersion', color:'var(--teal)',
+        tasks:['Clone scikit-learn, build from source, run the full test suite to confirm setup','Read CONTRIBUTING.md, the developer guide, and the API design principles doc completely','Study 10 merged PRs in estimators that interest you — what did reviewers ask for?','Understand the estimator contract deeply: fit/predict/transform and the check_estimator validator'],
+        resources:[{n:'sklearn CONTRIBUTING',u:'https://scikit-learn.org/stable/developers/contributing.html'},{n:'sklearn GitHub',u:'https://github.com/scikit-learn/scikit-learn'},{n:'API design principles',u:'https://scikit-learn.org/stable/developers/develop.html'},{n:'sklearn good first issues',u:'https://github.com/scikit-learn/scikit-learn/issues?q=is%3Aopen+label%3A%22good+first+issue%22'}]
+      },
+      { id:'w18', label:'Week 18', focus:'scikit-learn PR #1', color:'var(--teal)',
+        tasks:['Find a missing test or broken docstring example in an estimator you understand','Use pytest with @pytest.mark.parametrize — write thorough, readable tests','Open PR #1 — test addition or documentation with a working code example','Join the sklearn mailing list and introduce yourself with a link to your PR'],
+        resources:[{n:'pytest docs',u:'https://docs.pytest.org'},{n:'sklearn mailing list',u:'https://mail.python.org/mailman3/lists/scikit-learn.python.org/'},{n:'sklearn good first issues',u:'https://github.com/scikit-learn/scikit-learn/issues?q=is%3Aopen+label%3A%22good+first+issue%22'}]
+      },
+      { id:'w19', label:'Week 19', focus:'TensorFlow internals', color:'var(--teal)',
+        tasks:['Read the tf.function guide twice — understand tracing, retracing, and input signatures','Study tf.data: Dataset.map, prefetch, cache, interleave — build a high-performance input pipeline','Read how a Keras Dense layer registers itself — trace it through the TF source code','Build a custom TF op following the official custom op guide end-to-end'],
+        resources:[{n:'tf.function guide',u:'https://www.tensorflow.org/guide/function'},{n:'tf.data performance guide',u:'https://www.tensorflow.org/guide/data_performance'},{n:'Custom op guide',u:'https://www.tensorflow.org/guide/create_op'},{n:'TF source on GitHub',u:'https://github.com/tensorflow/tensorflow'}]
+      },
+      { id:'w20', label:'Week 20', focus:'TensorFlow PR #1', color:'var(--teal)',
+        tasks:['Clone TF and build from source — start early in the week, first build takes hours','Find a "good first issue" in tf.keras: documentation improvement or missing unit test','Open TF PR #1 — follow CONTRIBUTING.md strictly, CI is very strict in TF','Join TF developer mailing list, introduce yourself, and mention your PR'],
+        resources:[{n:'TF good first issues',u:'https://github.com/tensorflow/tensorflow/issues?q=is%3Aopen+label%3A%22good+first+issue%22'},{n:'TF CONTRIBUTING',u:'https://github.com/tensorflow/tensorflow/blob/master/CONTRIBUTING.md'},{n:'TF developer mailing list',u:'https://groups.google.com/a/tensorflow.org/g/developers'}],
+        milestone:'Month 5 milestone: PRs open in all 3 primary orgs. At least 1 merged.'
+      }
+    ]
+  },
+  { id:6, phase:2, name:'Deeper contributions + mentor outreach', color:'var(--blue)', phaseColor:'phase2',
+    weeks:[
+      { id:'w21', label:'Week 21', focus:'Bug fixes across all 3 orgs', color:'var(--blue)',
+        tasks:['OWASP PR #3: confirmed bug — trace to root cause, fix it, add a regression test','scikit-learn PR #2: confirmed bug in an estimator — read the related test file first before fixing','TensorFlow PR #2: bug in tf.keras or tf.data — write a failing test to prove the bug before fixing','Review 2 other contributors open PRs in each org — leave useful, specific technical feedback'],
+        resources:[{n:'OWASP open bugs',u:'https://github.com/search?q=org%3AOWASP+label%3Abug&type=issues'},{n:'sklearn Bug label',u:'https://github.com/scikit-learn/scikit-learn/labels/Bug'},{n:'TF open bugs',u:'https://github.com/tensorflow/tensorflow/issues?q=label%3Atype%3Abug'}]
+      },
+      { id:'w22', label:'Week 22', focus:'Mentor outreach', color:'var(--blue)',
+        tasks:['Write a specific email to one OWASP potential mentor — reference your exact PRs and ask a real technical question','Write to a scikit-learn core contributor whose merged PRs you admire — not a generic GSoC interest email','Post a technical question on the TF developer forum referencing your PR and your next idea','Never send "I want to do GSoC with your org" cold emails — always ask something genuinely useful first'],
+        resources:[{n:'GSoC student guide',u:'https://google.github.io/gsocguides/student/'},{n:'Effective OSS communication',u:'https://opensource.guide/how-to-contribute/#communicating-effectively'}]
+      },
+      { id:'w23', label:'Week 23', focus:'GSoC idea research', color:'var(--blue)',
+        tasks:['Read every past GSoC idea list for OWASP, scikit-learn, and TensorFlow on their wikis','For each org: identify 2-3 ideas that excite you and that you now have real codebase context for','For each shortlisted idea: read all related GitHub issues, PRs, and discussion threads','Write 1-page rough notes per idea: what problem does it solve, what would you build, why is it needed?'],
+        resources:[{n:'OWASP GSoC ideas',u:'https://owasp.org/www-community/initiatives/gsoc/'},{n:'sklearn GSoC wiki',u:'https://github.com/scikit-learn/scikit-learn/wiki/Google-Summer-of-Code'},{n:'TF GSoC wiki',u:'https://github.com/tensorflow/tensorflow/wiki/GSoC'},{n:'GSoC org list',u:'https://summerofcode.withgoogle.com/programs'}]
+      },
+      { id:'w24', label:'Week 24', focus:'First feature contribution', color:'var(--blue)',
+        tasks:['Choose the org where you feel most confident and attempt a small new feature (not just a bug fix)','Post in the issue tracker first describing the feature — get maintainer buy-in before coding','Open the PR only after maintainer confirms interest — this avoids wasted effort on rejected contributions','This is your most ambitious contribution yet — it proves capability beyond issue fixing'],
+        resources:[{n:'Good First Issue finder',u:'https://goodfirstissue.dev'},{n:'Up For Grabs',u:'https://up-for-grabs.net'}],
+        milestone:'Month 6 milestone: 6-9 total PRs across all 3 orgs. Mentor conversations started. GSoC ideas identified.'
+      }
+    ]
+  },
+  { id:7, phase:3, name:'Proposal drafts + continued contributions', color:'var(--purple)', phaseColor:'phase3',
+    weeks:[
+      { id:'w25', label:'Week 25', focus:'OWASP proposal draft', color:'var(--purple)',
+        tasks:['Write full OWASP proposal: problem statement, technical solution, week-by-week timeline, measurable deliverables','Include a contributions section — link every merged and open PR as evidence of codebase understanding','Share draft on OWASP Slack for community feedback — not just your mentor, others see it too','Keep making OWASP contributions this week — do not go quiet before applications open'],
+        resources:[{n:'GSoC proposal writing guide',u:'https://google.github.io/gsocguides/student/writing-a-proposal'},{n:'Example proposals',u:'https://github.com/google/gsocguides'},{n:'OWASP GSoC archive',u:'https://owasp.org/www-community/initiatives/gsoc/gsoc_archive'}]
+      },
+      { id:'w26', label:'Week 26', focus:'scikit-learn proposal draft', color:'var(--purple)',
+        tasks:['Write full sklearn proposal using their specific template and contribution guidelines','Week-by-week timeline must be concrete — maintainers reject vague month-level planning','Share draft with the mailing list or a core contributor directly for a real technical review','Revise based on feedback immediately — do not let review comments sit more than 24 hours'],
+        resources:[{n:'sklearn GSoC wiki',u:'https://github.com/scikit-learn/scikit-learn/wiki/Google-Summer-of-Code'},{n:'sklearn proposal template',u:'https://github.com/scikit-learn/scikit-learn/wiki/GSoC-2025'}]
+      },
+      { id:'w27', label:'Week 27', focus:'TensorFlow proposal draft', color:'var(--purple)',
+        tasks:['Choose your TF sub-project: Keras, TF.js, TFLite, or TFX — pick where you have contributed most','Write a technically specific proposal — include architecture diagrams or pseudocode for the approach','Post the draft on the TF developer forum and email your target mentor directly with a link','Ask the mentor explicitly: "Does this scope seem realistic for the 12-week coding period?"'],
+        resources:[{n:'TF GSoC ideas',u:'https://github.com/tensorflow/tensorflow/wiki/GSoC'},{n:'TF developer forum',u:'https://discuss.tensorflow.org'},{n:'TFLite documentation',u:'https://www.tensorflow.org/lite'}]
+      },
+      { id:'w28', label:'Week 28', focus:'Polish all 3 proposals', color:'var(--purple)',
+        tasks:['Proofread every proposal 3 times — typos signal carelessness to maintainers who review many proposals','Timelines must be week-specific with measurable outputs — not vague descriptions of intent','Verify the GSoC application portal dates for the upcoming cycle at summerofcode.withgoogle.com','Make at least one new contribution to each primary org this week to stay visible'],
+        resources:[{n:'GSoC official site',u:'https://summerofcode.withgoogle.com'},{n:'GSoC FAQ',u:'https://developers.google.com/open-source/gsoc/faq'},{n:'GSoC timeline',u:'https://developers.google.com/open-source/gsoc/timeline'}],
+        milestone:'Month 7 milestone: All 3 proposals drafted and reviewed by at least one community member each'
+      }
+    ]
+  },
+  { id:8, phase:3, name:'Year 2 foundations — Honeynet + Mozilla begins', color:'var(--coral)', phaseColor:'phase3',
+    weeks:[
+      { id:'w29', label:'Week 29', focus:'Honeynet — network forensics', color:'var(--coral)',
+        tasks:['Use Wireshark to fully dissect a TLS handshake packet-by-packet — annotate every step','Read Cuckoo Sandbox documentation cover-to-cover and understand the full architecture','Set up a local Cuckoo Sandbox instance and analyse a benign executable through it','Understand honeypot types: low-interaction vs high-interaction and the security tradeoffs of each'],
+        resources:[{n:'Cuckoo Sandbox docs',u:'https://cuckoo.sh/docs/'},{n:'Cuckoo GitHub',u:'https://github.com/cuckoosandbox/cuckoo'},{n:'Honeynet Project site',u:'https://www.honeynet.org'},{n:'Dionaea honeypot',u:'https://github.com/DinoTools/dionaea'}]
+      },
+      { id:'w30', label:'Week 30', focus:'Honeynet — Python network tooling', color:'var(--coral)',
+        tasks:['scapy: sniff live packets, craft custom packets, send — build a port scanner in under 30 lines','Python raw sockets: implement ICMP ping and a UDP echo server from scratch','Read 10 open Honeynet GitHub issues to understand what maintainers are actively working on','Join Honeynet mailing list and Discord, introduce yourself with your security background and intentions'],
+        resources:[{n:'scapy documentation',u:'https://scapy.readthedocs.io'},{n:'Honeynet GitHub org',u:'https://github.com/honeynet'},{n:'Honeynet GSoC page',u:'https://www.honeynet.org/gsoc/'},{n:'Python socket docs',u:'https://docs.python.org/3/library/socket.html'}]
+      },
+      { id:'w31', label:'Week 31', focus:'Mozilla — TypeScript deep dive', color:'var(--coral)',
+        tasks:['TypeScript: types, interfaces, generics, utility types, decorators, strict mode — all of these','Read the MDN Contribution Guide completely including the review process and editorial standards','Set up a Firefox developer build locally following developer.mozilla.org/docs/Mozilla/Developer_guide','Browse Bugzilla: filter "good-first-bug" in JavaScript Engine or DevTools component — read 10 of them'],
+        resources:[{n:'TypeScript Handbook',u:'https://www.typescriptlang.org/docs/handbook/'},{n:'MDN Contribution Guide',u:'https://github.com/mdn/content/blob/main/CONTRIBUTING.md'},{n:'Firefox Source Docs',u:'https://firefox-source-docs.mozilla.org'},{n:'Bugzilla',u:'https://bugzilla.mozilla.org'}]
+      },
+      { id:'w32', label:'Week 32', focus:'First Honeynet + Mozilla PRs', color:'var(--coral)',
+        tasks:['Open Honeynet PR #1: a documentation improvement or small plugin fix in Cuckoo Sandbox','Open Mozilla PR #1: MDN documentation fix via the mdn/content GitHub repo (easiest entry point)','Goal for Year 2 orgs right now is to be known — no proposal needed yet, just presence and a PR','Carefully note the PR review culture of each org — they differ significantly from Year 1 orgs'],
+        resources:[{n:'MDN content GitHub',u:'https://github.com/mdn/content'},{n:'Mozilla good first bugs',u:'https://bugzilla.mozilla.org/buglist.cgi?keywords=good-first-bug'},{n:'Honeynet good first issues',u:'https://github.com/search?q=org%3Ahoneynet+label%3A%22good+first+issue%22&type=issues'}],
+        milestone:'Month 8 milestone: First PRs in both Year 2 orgs. Networking and TypeScript foundations solid.'
+      }
+    ]
+  },
+  { id:9, phase:3, name:'GSoC submission + Year 2 momentum', color:'var(--blue)', phaseColor:'phase3',
+    weeks:[
+      { id:'w33', label:'Week 33', focus:'Final proposal revisions', color:'var(--blue)',
+        tasks:['Apply every piece of mentor feedback to all 3 proposals — nothing ignored','Read each proposal aloud — awkward phrasing becomes obvious when spoken','Check every link in every proposal is live and points to the correct page','Make one final contribution to each primary org this week — stay top-of-mind before the deadline'],
+        resources:[{n:'GSoC application portal',u:'https://summerofcode.withgoogle.com'},{n:'GSoC timeline',u:'https://developers.google.com/open-source/gsoc/timeline'}]
+      },
+      { id:'w34', label:'Week 34', focus:'Submit GSoC applications', color:'var(--blue)',
+        tasks:['Submit all 3 proposals before the deadline — do NOT wait for the last day','Send a short professional message to each mentor: "I have submitted. Thank you for your guidance."','Do not modify submitted proposals after notifying mentors — it creates confusion','Start a waiting log: things you will improve regardless of the outcome'],
+        resources:[{n:'GSoC student guide — submitting',u:'https://google.github.io/gsocguides/student/making-first-contact'}]
+      },
+      { id:'w35', label:'Week 35', focus:'Post-submission momentum', color:'var(--blue)',
+        tasks:['Continue contributing to all orgs — going quiet after submission is the worst thing you can do','Honeynet: fix a confirmed bug in Cuckoo Sandbox or contribute to another Honeynet tool','Mozilla: fix a Bugzilla bug in Firefox DevTools or in a DOM component','Answer questions from other contributors on GitHub issues — be visible and helpful'],
+        resources:[]
+      },
+      { id:'w36', label:'Week 36', focus:'Results + response strategy', color:'var(--blue)',
+        tasks:['If accepted: read the coding period guide, set up weekly mentor check-ins immediately','If rejected: ask each mentor for specific feedback — most will respond honestly if asked directly','Either way: maintain all 5 org relationships — the Year 2 plan continues regardless of outcome','GSoC acceptance rate is 10-15%. Rejection is repositioning, not failure.'],
+        resources:[{n:'Coding period guide',u:'https://google.github.io/gsocguides/student/working-with-your-mentor'},{n:'GSoC FAQ',u:'https://developers.google.com/open-source/gsoc/faq'}],
+        milestone:'Month 9 milestone: All 3 Year 1 proposals submitted. Results received. Year 2 trajectory clear.'
+      }
+    ]
+  },
+  { id:10, phase:4, name:'Advanced skills — systems + browser internals', color:'var(--amber)', phaseColor:'phase4',
+    weeks:[
+      { id:'w37', label:'Week 37', focus:'Linux internals', color:'var(--amber)',
+        tasks:['Process lifecycle: fork, exec, wait, signals — trace a process from shell command to clean exit','Memory management: virtual memory pages, mmap, page tables, address space layout — draw a diagram','File descriptors, pipes, Unix domain sockets — implement a shell pipe in C or Python','Read selected chapters of "The Linux Programming Interface" by Kerrisk — chapters 1, 6, 24, 44'],
+        resources:[{n:'Linux Programming Interface',u:'https://man7.org/tlpi/'},{n:'OSDev Wiki',u:'https://wiki.osdev.org'},{n:'Linux kernel docs',u:'https://www.kernel.org/doc/html/latest/'},{n:"Beej's Unix IPC Guide",u:'https://beej.us/guide/bgipc/'}]
+      },
+      { id:'w38', label:'Week 38', focus:'Rust basics (for Mozilla)', color:'var(--amber)',
+        tasks:['Ownership, borrowing, and lifetimes — complete every Rustlings exercise until these feel natural','Structs, enums, pattern matching, traits, and standard library: Vec, HashMap, Option, Result','Error handling with Result and Option — internalise the Rust philosophy of explicit error paths','Read how Firefox uses Rust: the Stylo CSS engine and WebRender GPU renderer blog posts'],
+        resources:[{n:'The Rust Book (official)',u:'https://doc.rust-lang.org/book/'},{n:'Rustlings exercises',u:'https://github.com/rust-lang/rustlings'},{n:'Rust by Example',u:'https://doc.rust-lang.org/rust-by-example/'},{n:'Mozilla + Rust blog',u:'https://hacks.mozilla.org/category/rust/'}]
+      },
+      { id:'w39', label:'Week 39', focus:'Advanced TensorFlow deployment', color:'var(--amber)',
+        tasks:['Distributed training with tf.distribute.MirroredStrategy — run on GPU if available','TFLite: convert a Keras model, apply post-training quantisation, benchmark inference on small input','TF Serving: containerise a Keras model and serve it as a REST API endpoint via Docker','TF.js: run a pre-trained model in the browser — build a simple image classifier HTML page'],
+        resources:[{n:'TF distributed training',u:'https://www.tensorflow.org/guide/distributed_training'},{n:'TFLite guide',u:'https://www.tensorflow.org/lite/guide'},{n:'TF Serving docs',u:'https://www.tensorflow.org/tfx/guide/serving'},{n:'TF.js documentation',u:'https://www.tensorflow.org/js'}]
+      },
+      { id:'w40', label:'Week 40', focus:'Honeynet deep dive', color:'var(--amber)',
+        tasks:['Malware analysis: static (strings, readelf, Ghidra disassembly) and dynamic (Cuckoo sandbox run)','Set up Cowrie SSH honeypot and Dionaea malware honeypot locally — capture and analyse real sessions','Contribute to Cuckoo Sandbox: fix a confirmed bug or add a processing module with tests','Study T-Pot platform architecture and understand how it aggregates data from multiple sensor types'],
+        resources:[{n:'Cowrie honeypot',u:'https://github.com/cowrie/cowrie'},{n:'Ghidra (NSA tool)',u:'https://ghidra-sre.org'},{n:'T-Pot platform',u:'https://github.com/telekom-security/tpotce'},{n:'Malware Traffic Analysis',u:'https://www.malware-traffic-analysis.net'}],
+        milestone:'Month 10 milestone: Rust basics done. TFLite model deployed. Cuckoo Sandbox contribution open or merged.'
+      }
+    ]
+  },
+  { id:11, phase:4, name:'Deepen all 5 org relationships + advanced contributions', color:'var(--purple)', phaseColor:'phase4',
+    weeks:[
+      { id:'w41', label:'Week 41', focus:'scikit-learn — algorithm contribution', color:'var(--purple)',
+        tasks:['Pick an estimator or metric with a documented limitation in the issue tracker','Open an issue proposing your improvement — get explicit maintainer buy-in before writing any code','Open a substantive PR: actual algorithmic improvement, not just tests or documentation','If a research paper underlies the improvement, read it and cite it correctly in the docstring'],
+        resources:[{n:'sklearn Enhancement issues',u:'https://github.com/scikit-learn/scikit-learn/labels/Enhancement'},{n:'sklearn developer API guide',u:'https://scikit-learn.org/stable/developers/develop.html'}]
+      },
+      { id:'w42', label:'Week 42', focus:'OWASP — security tool feature', color:'var(--purple)',
+        tasks:['Pick a ZAP plugin or Juice Shop challenge that is missing, broken, or incomplete','Implement it with full test coverage — ZAP uses Java, Juice Shop uses Node.js','Write a PR description explaining the security rationale, not just the code change','Cross-reference your feature with the OWASP Testing Guide or OWASP Cheat Sheet Series'],
+        resources:[{n:'OWASP Testing Guide',u:'https://owasp.org/www-project-web-security-testing-guide/'},{n:'OWASP Cheat Sheets',u:'https://cheatsheetseries.owasp.org'},{n:'ZAP developer guide',u:'https://www.zaproxy.org/docs/developer/'}]
+      },
+      { id:'w43', label:'Week 43', focus:'Mozilla — Firefox bug fix', color:'var(--purple)',
+        tasks:['Graduate from MDN documentation to actual Firefox JS engine or DevTools bugs in Bugzilla','Read the Firefox source documentation for your chosen component before touching any code','Submit via Phabricator (Mozilla uses it, not GitHub PRs for Firefox itself) — different workflow','Ask on Mozilla Matrix #developers or the component mailing list when stuck — maintainers are helpful'],
+        resources:[{n:'Mozilla Matrix chat',u:'https://chat.mozilla.org'},{n:'Phabricator guide',u:'https://moz-conduit.readthedocs.io/en/latest/'},{n:'Firefox DevTools docs',u:'https://firefox-source-docs.mozilla.org/devtools-user/'},{n:'Mozilla wiki',u:'https://wiki.mozilla.org'}]
+      },
+      { id:'w44', label:'Week 44', focus:'Honeynet — original feature', color:'var(--purple)',
+        tasks:['Identify a genuine gap in Cuckoo Sandbox or another Honeynet tool from your Month 10 work','Propose it in the Honeynet mailing list, get community feedback, implement based on their input','Document the feature thoroughly — security researchers who use these tools need precise, clear docs','Share analysis results with the community: what your honeypot captured, any interesting patterns?'],
+        resources:[{n:'Honeynet mailing list',u:'https://www.honeynet.org/gsoc/'},{n:'Cuckoo customisation guide',u:'https://cuckoo.sh/docs/customization/machinery.html'}],
+        milestone:'Month 11 milestone: Meaningful code contribution in all 5 orgs. Known in all 5 communities.'
+      }
+    ]
+  },
+  { id:12, phase:4, name:'Year 2 proposal writing + final review', color:'var(--coral)', phaseColor:'phase4',
+    weeks:[
+      { id:'w45', label:'Week 45', focus:'Honeynet Year 2 proposal draft', color:'var(--coral)',
+        tasks:['Write a full Honeynet GSoC proposal grounded in 4 months of real contribution context','Reference specific code you have already written or bugs you have investigated — make it concrete','Share in the Honeynet mailing list first for community feedback before contacting a mentor','Confirm with a potential mentor that they are interested in supervising before final submission'],
+        resources:[{n:'Honeynet GSoC page',u:'https://www.honeynet.org/gsoc/'},{n:'GSoC proposal writing guide',u:'https://google.github.io/gsocguides/student/writing-a-proposal'}]
+      },
+      { id:'w46', label:'Week 46', focus:'Mozilla Year 2 proposal draft', color:'var(--coral)',
+        tasks:['Write Mozilla proposal — be specific about component: DevTools, DOM, Privacy, or WebExtensions API','Mozilla is competitive: proposal needs a clear technical design, not just stated good intentions','Link your Bugzilla bugs, Phabricator revisions, and MDN PRs as concrete evidence of existing work','Share with a Mozilla mentor or experienced contributor for a genuine technical review'],
+        resources:[{n:'Mozilla GSoC wiki',u:'https://wiki.mozilla.org/GSoC'},{n:'Mozilla developer guide',u:'https://firefox-source-docs.mozilla.org'}]
+      },
+      { id:'w47', label:'Week 47', focus:'Proposal polish + skill audit', color:'var(--coral)',
+        tasks:['Polish both Year 2 proposals thoroughly based on all feedback received','Audit every skill area in this roadmap — mark honestly which are solid vs which need more work','Spend intensive daily hours closing any skill gaps identified — no shortcuts at this stage','Update your GitHub profile, project READMEs, and LinkedIn to reflect your open-source contributions'],
+        resources:[{n:'GitHub profile tips',u:'https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile'},{n:'Open Source Guide',u:'https://opensource.guide'}]
+      },
+      { id:'w48', label:'Week 48', focus:'Submit everything + reflect', color:'var(--coral)',
+        tasks:['Submit Year 2 proposals: Honeynet and Mozilla via the GSoC portal before the deadline','Also reapply to OWASP, scikit-learn, and TensorFlow if not selected last cycle — you are much stronger now','Write a personal retrospective: what you learned, what surprised you, what you underestimated','You are now a recognised open-source contributor. The GSoC outcome is one data point, not your identity.'],
+        resources:[{n:'GSoC application portal',u:'https://summerofcode.withgoogle.com'},{n:'Open Source — next steps',u:'https://opensource.guide/building-community/'}],
+        milestone:'Month 12 milestone: All 5 org proposals submitted or ready. Recognised open-source contributor.'
+      }
+    ]
+  }
+];
+
+const ORGS = [
+  { name:'OWASP', sub:'Open Web Application Security Project', color:'#7c6af7', light:'rgba(124,106,247,0.12)',
+    year:1, domain:'Web Security + Python', difficulty:'Beginner-friendly', resume:'Very high',
+    langs:['Python','JavaScript','Java'],
+    badges:[{l:'Security',c:'#7c6af7'},{l:'Web',c:'#2dd4a0'},{l:'Year 1',c:'#60a5fa'}],
+    skills:['OWASP Top 10 vulnerabilities','Python scripting + requests','REST API security testing','Docker for local dev setup','Burp Suite basics'],
+    links:[{n:'GitHub',u:'https://github.com/OWASP'},{n:'Good first issues',u:'https://github.com/search?q=org%3AOWASP+label%3A%22good+first+issue%22&type=issues'},{n:'GSoC page',u:'https://owasp.org/www-community/initiatives/gsoc/'},{n:'Slack',u:'https://owasp.slack.com'},{n:'Juice Shop',u:'https://github.com/juice-shop/juice-shop'},{n:'ZAP',u:'https://github.com/zaproxy/zaproxy'}]
+  },
+  { name:'scikit-learn', sub:'NumFOCUS — Machine Learning in Python', color:'#2dd4a0', light:'rgba(45,212,160,0.12)',
+    year:1, domain:'Machine Learning', difficulty:'Moderate', resume:'Very high',
+    langs:['Python','NumPy','Cython'],
+    badges:[{l:'ML/AI',c:'#2dd4a0'},{l:'NumFOCUS',c:'#60a5fa'},{l:'Year 1',c:'#60a5fa'}],
+    skills:['NumPy + pandas fluency','ML algorithms deeply','pytest + parametrize','Reading ML papers','API design principles'],
+    links:[{n:'GitHub',u:'https://github.com/scikit-learn/scikit-learn'},{n:'Good first issues',u:'https://github.com/scikit-learn/scikit-learn/issues?q=is%3Aopen+label%3A%22good+first+issue%22'},{n:'CONTRIBUTING',u:'https://scikit-learn.org/stable/developers/contributing.html'},{n:'Mailing list',u:'https://mail.python.org/mailman3/lists/scikit-learn.python.org/'},{n:'GSoC wiki',u:'https://github.com/scikit-learn/scikit-learn/wiki/Google-Summer-of-Code'},{n:'User Guide',u:'https://scikit-learn.org/stable/user_guide.html'}]
+  },
+  { name:'TensorFlow', sub:'Google — Deep Learning Framework', color:'#60a5fa', light:'rgba(96,165,250,0.12)',
+    year:1, domain:'Deep Learning + ML', difficulty:'Competitive', resume:'Extremely high',
+    langs:['Python','C++','JavaScript'],
+    badges:[{l:'Deep Learning',c:'#60a5fa'},{l:'Google',c:'#f5a623'},{l:'Year 1',c:'#60a5fa'}],
+    skills:['TF + Keras API deeply','Custom layers + GradientTape','tf.function + graph execution','tf.data input pipelines','Reading C++ source code'],
+    links:[{n:'GitHub',u:'https://github.com/tensorflow/tensorflow'},{n:'Good first issues',u:'https://github.com/tensorflow/tensorflow/issues?q=is%3Aopen+label%3A%22good+first+issue%22'},{n:'CONTRIBUTING',u:'https://github.com/tensorflow/tensorflow/blob/master/CONTRIBUTING.md'},{n:'Developer forum',u:'https://discuss.tensorflow.org'},{n:'GSoC wiki',u:'https://github.com/tensorflow/tensorflow/wiki/GSoC'},{n:'Tutorials',u:'https://www.tensorflow.org/tutorials'}]
+  },
+  { name:'Honeynet Project', sub:'Threat Intelligence + Malware Analysis', color:'#f07060', light:'rgba(240,112,96,0.12)',
+    year:2, domain:'Cybersecurity', difficulty:'Moderate–Hard', resume:'High (niche)',
+    langs:['Python','C','Networking'],
+    badges:[{l:'Security',c:'#f07060'},{l:'ML + Sec',c:'#7c6af7'},{l:'Year 2',c:'#f5a623'}],
+    skills:['TCP/IP at packet level','Linux internals + syscalls','scapy + raw sockets','Malware analysis basics','Honeypot architecture'],
+    links:[{n:'Website',u:'https://www.honeynet.org'},{n:'GitHub',u:'https://github.com/honeynet'},{n:'GSoC page',u:'https://www.honeynet.org/gsoc/'},{n:'Cuckoo Sandbox',u:'https://github.com/cuckoosandbox/cuckoo'},{n:'Cowrie',u:'https://github.com/cowrie/cowrie'},{n:'GSoC ideas',u:'https://www.honeynet.org/gsoc/'}]
+  },
+  { name:'Mozilla', sub:'Firefox, MDN Web Docs, Open Web', color:'#f5a623', light:'rgba(245,166,35,0.12)',
+    year:2, domain:'Web + Security + Rust', difficulty:'Competitive', resume:'Extremely high',
+    langs:['JavaScript','TypeScript','Rust','Python'],
+    badges:[{l:'Web',c:'#2dd4a0'},{l:'Privacy',c:'#f07060'},{l:'Year 2',c:'#f5a623'}],
+    skills:['TypeScript deeply','Browser extension APIs','Web privacy concepts','Basic Rust ownership','MDN contribution workflow'],
+    links:[{n:'GSoC wiki',u:'https://wiki.mozilla.org/GSoC'},{n:'Bugzilla good-first-bug',u:'https://bugzilla.mozilla.org/buglist.cgi?keywords=good-first-bug'},{n:'MDN content GitHub',u:'https://github.com/mdn/content'},{n:'Firefox source docs',u:'https://firefox-source-docs.mozilla.org'},{n:'Mozilla Matrix',u:'https://chat.mozilla.org'},{n:'Phabricator guide',u:'https://moz-conduit.readthedocs.io'}]
+  }
+];
+
+const RESOURCES = [
+  { cat:'Python', icon:'🐍', color:'#7c6af7', items:[
+    {n:'Python Official Tutorial',u:'https://docs.python.org/3/tutorial/',t:'docs'},
+    {n:'Real Python',u:'https://realpython.com',t:'site'},
+    {n:'HackerRank Python',u:'https://www.hackerrank.com/domains/python',t:'practice'},
+    {n:'Exercism Python Track',u:'https://exercism.org/tracks/python',t:'practice'},
+    {n:'Fluent Python (O\'Reilly)',u:'https://www.oreilly.com/library/view/fluent-python-2nd/9781492056348/',t:'book'},
+  ]},
+  { cat:'Git & Open Source', icon:'⎇', color:'#2dd4a0', items:[
+    {n:'Learn Git Branching',u:'https://learngitbranching.js.org',t:'interactive'},
+    {n:'Pro Git Book (free)',u:'https://git-scm.com/book/en/v2',t:'book'},
+    {n:'GitHub Skills',u:'https://skills.github.com',t:'course'},
+    {n:'First Timers Only',u:'https://www.firsttimersonly.com',t:'site'},
+    {n:'Good First Issue',u:'https://goodfirstissue.dev',t:'tool'},
+    {n:'Up For Grabs',u:'https://up-for-grabs.net',t:'tool'},
+    {n:'Open Source Guide',u:'https://opensource.guide',t:'guide'},
+  ]},
+  { cat:'Machine Learning', icon:'🤖', color:'#60a5fa', items:[
+    {n:'scikit-learn User Guide',u:'https://scikit-learn.org/stable/user_guide.html',t:'docs'},
+    {n:'Hands-On ML (GitHub)',u:'https://github.com/ageron/handson-ml3',t:'book'},
+    {n:'Google ML Crash Course',u:'https://developers.google.com/machine-learning/crash-course',t:'course'},
+    {n:'Kaggle Learn',u:'https://www.kaggle.com/learn',t:'course'},
+    {n:'numpy-100 exercises',u:'https://github.com/rougier/numpy-100',t:'practice'},
+    {n:'StatQuest YouTube',u:'https://www.youtube.com/@statquest',t:'video'},
+  ]},
+  { cat:'Deep Learning', icon:'🧠', color:'#f5a623', items:[
+    {n:'TF Official Tutorials',u:'https://www.tensorflow.org/tutorials',t:'docs'},
+    {n:'Deep Learning Book (free)',u:'https://www.deeplearningbook.org',t:'book'},
+    {n:'3Blue1Brown Neural Nets',u:'https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi',t:'video'},
+    {n:'fast.ai Practical DL',u:'https://www.fast.ai',t:'course'},
+    {n:'d2l.ai (Dive into DL)',u:'https://d2l.ai',t:'book'},
+    {n:'Karpathy Zero to Hero',u:'https://karpathy.ai/zero-to-hero.html',t:'video'},
+    {n:'Keras API Reference',u:'https://keras.io/api/',t:'docs'},
+  ]},
+  { cat:'Web Security', icon:'🔐', color:'#f07060', items:[
+    {n:'OWASP Top 10',u:'https://owasp.org/www-project-top-ten/',t:'docs'},
+    {n:'PortSwigger Web Academy',u:'https://portswigger.net/web-security',t:'course'},
+    {n:'TryHackMe',u:'https://tryhackme.com',t:'platform'},
+    {n:'HackTheBox',u:'https://www.hackthebox.com',t:'platform'},
+    {n:'OWASP Testing Guide',u:'https://owasp.org/www-project-web-security-testing-guide/',t:'docs'},
+    {n:'DVWA (vulnerable lab)',u:'https://github.com/digininja/DVWA',t:'tool'},
+    {n:'PicoCTF',u:'https://picoctf.org',t:'ctf'},
+  ]},
+  { cat:'Networking', icon:'🌐', color:'#2dd4a0', items:[
+    {n:"Beej's Guide to Networking",u:'https://beej.us/guide/bgnet/',t:'book'},
+    {n:'Wireshark Official Docs',u:'https://www.wireshark.org/docs/',t:'docs'},
+    {n:'TryHackMe Pre-Security',u:'https://tryhackme.com/path/outline/presecurity',t:'course'},
+    {n:'scapy documentation',u:'https://scapy.readthedocs.io',t:'docs'},
+    {n:'Linux Networking Docs',u:'https://www.kernel.org/doc/html/latest/networking/',t:'docs'},
+  ]},
+  { cat:'Rust (for Mozilla)', icon:'⚙️', color:'#f07060', items:[
+    {n:'The Rust Book (official)',u:'https://doc.rust-lang.org/book/',t:'book'},
+    {n:'Rustlings exercises',u:'https://github.com/rust-lang/rustlings',t:'practice'},
+    {n:'Rust by Example',u:'https://doc.rust-lang.org/rust-by-example/',t:'docs'},
+    {n:'Mozilla + Rust blog',u:'https://hacks.mozilla.org/category/rust/',t:'blog'},
+    {n:'Rustlings online',u:'https://rustlings.cool',t:'practice'},
+  ]},
+  { cat:'DSA & Problem Solving', icon:'🧩', color:'#7c6af7', items:[
+    {n:'LeetCode',u:'https://leetcode.com',t:'platform'},
+    {n:'NeetCode 150 Roadmap',u:'https://neetcode.io/practice',t:'list'},
+    {n:'Codeforces Div 2/3',u:'https://codeforces.com',t:'platform'},
+    {n:'GeeksForGeeks',u:'https://www.geeksforgeeks.org',t:'site'},
+    {n:'HackerRank',u:'https://www.hackerrank.com',t:'platform'},
+  ]},
+  { cat:'GSoC Official', icon:'🏆', color:'#f5a623', items:[
+    {n:'GSoC Official Site',u:'https://summerofcode.withgoogle.com',t:'site'},
+    {n:'GSoC Student Guide',u:'https://google.github.io/gsocguides/student/',t:'guide'},
+    {n:'Proposal Writing Guide',u:'https://google.github.io/gsocguides/student/writing-a-proposal',t:'guide'},
+    {n:'GSoC FAQ',u:'https://developers.google.com/open-source/gsoc/faq',t:'docs'},
+    {n:'GSoC Timeline',u:'https://developers.google.com/open-source/gsoc/timeline',t:'docs'},
+    {n:'GSoC org list',u:'https://summerofcode.withgoogle.com/programs',t:'site'},
+  ]},
+  { cat:'Linux & Systems', icon:'🐧', color:'#2dd4a0', items:[
+    {n:'Linux Programming Interface',u:'https://man7.org/tlpi/',t:'book'},
+    {n:'MIT Missing Semester',u:'https://missing.csail.mit.edu',t:'course'},
+    {n:'Linux Journey',u:'https://linuxjourney.com',t:'site'},
+    {n:'Linux kernel docs',u:'https://www.kernel.org/doc/html/latest/',t:'docs'},
+    {n:"Beej's Unix IPC Guide",u:'https://beej.us/guide/bgipc/',t:'book'},
+  ]},
+];
+
+const SKILLS = [
+  {name:'Python',desc:'OOP, decorators, stdlib, functional',color:'var(--purple)',months:[1,2]},
+  {name:'Git & open source workflow',desc:'Branching, PRs, review, community',color:'var(--teal)',months:[1]},
+  {name:'NumPy & pandas',desc:'Arrays, DataFrames, broadcasting',color:'var(--blue)',months:[2]},
+  {name:'Machine learning',desc:'sklearn algorithms + evaluation + pipelines',color:'var(--teal)',months:[2,5]},
+  {name:'Deep learning theory',desc:'Backprop, optimisers, architectures',color:'var(--purple)',months:[3,5]},
+  {name:'TensorFlow & Keras',desc:'API, custom layers, tf.function, tf.data',color:'var(--blue)',months:[3,5,6,10]},
+  {name:'Web security (OWASP)',desc:'Top 10, Burp Suite, ZAP, DVWA',color:'var(--coral)',months:[3,4,6,11]},
+  {name:'Networking & TCP/IP',desc:'Sockets, packets, Wireshark, scapy',color:'var(--teal)',months:[3,8,10]},
+  {name:'Open source contributions',desc:'PRs merged, code review, community',color:'var(--amber)',months:[4,5,6,7,8,9,10,11,12]},
+  {name:'Malware & honeypot tooling',desc:'Cuckoo, Cowrie, Dionaea, T-Pot',color:'var(--coral)',months:[8,10,11]},
+  {name:'TypeScript',desc:'Types, generics, browser APIs, strict mode',color:'var(--blue)',months:[8,11]},
+  {name:'Rust',desc:'Ownership, borrowing, lifetimes, traits',color:'var(--amber)',months:[10,11]},
+];
+
+// ── STATE ──
+let state = JSON.parse(localStorage.getItem('gsoc_state')||'{}');
+let prs = JSON.parse(localStorage.getItem('gsoc_prs')||'[]');
+
+function save(){localStorage.setItem('gsoc_state',JSON.stringify(state));}
+function savePRs(){localStorage.setItem('gsoc_prs',JSON.stringify(prs));}
+
+function getTaskId(wid,ti){return wid+'_t'+ti;}
+function isTaskDone(wid,ti){return !!state[getTaskId(wid,ti)];}
+
+function toggleTask(wid,ti){
+  const id=getTaskId(wid,ti);
+  state[id]=!state[id];
+  if(!state[id])delete state[id];
+  save();
+  updateWeekCard(wid);
+  updateAllStats();
+}
+
+// ── PR TRACKER ──
+function addPR(){
+  const org=document.getElementById('pr-org').value;
+  const title=document.getElementById('pr-title').value.trim();
+  const url=document.getElementById('pr-url').value.trim();
+  const status=document.getElementById('pr-status').value;
+  if(!org||!title){alert('Please select an org and enter a PR title.');return;}
+  prs.push({id:Date.now(),org,title,url,status,date:new Date().toLocaleDateString('en-IN')});
+  savePRs();
+  document.getElementById('pr-title').value='';
+  document.getElementById('pr-url').value='';
+  document.getElementById('pr-org').value='';
+  renderPRList();
+  updateAllStats();
+}
+
+function deletePR(id){
+  prs=prs.filter(p=>p.id!==id);
+  savePRs();
+  renderPRList();
+  updateAllStats();
+}
+
+function updatePRStatus(id,status){
+  const pr=prs.find(p=>p.id===id);
+  if(pr){pr.status=status;savePRs();renderPRList();updateAllStats();}
+}
+
+const statusStyle={
+  open:{bg:'var(--blue-dim)',color:'var(--blue)',label:'Open'},
+  review:{bg:'var(--amber-dim)',color:'var(--amber)',label:'In Review'},
+  merged:{bg:'var(--green-dim)',color:'var(--green)',label:'Merged ✓'},
+  closed:{bg:'var(--coral-dim)',color:'var(--coral)',label:'Closed'}
+};
+
+function renderPRList(){
+  const el=document.getElementById('pr-list');
+  if(!el)return;
+  if(prs.length===0){
+    el.innerHTML='<div style="text-align:center;padding:32px;color:var(--text3);font-family:\'DM Mono\',monospace;font-size:13px">No PRs logged yet. Add your first one above ↑</div>';
+    renderPROrgStats();
+    return;
+  }
+  el.innerHTML=prs.map(pr=>{
+    const ss=statusStyle[pr.status]||statusStyle.open;
+    return `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div style="width:8px;height:8px;border-radius:50%;background:${ORGS.find(o=>o.name===pr.org)?.color||'var(--text3)'};flex-shrink:0"></div>
+      <div style="flex:1;min-width:120px">
+        <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px">${pr.title}</div>
+        <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace">${pr.org} · ${pr.date}${pr.url?` · <a href="${pr.url}" target="_blank" style="color:var(--purple2);text-decoration:none">View PR ↗</a>`:''}</div>
+      </div>
+      <select onchange="updatePRStatus(${pr.id},this.value)" style="background:${ss.bg};color:${ss.color};border:1px solid ${ss.color}44;padding:4px 8px;border-radius:6px;font-family:'DM Mono',monospace;font-size:11px;font-weight:600;outline:none;cursor:pointer">
+        ${Object.entries(statusStyle).map(([k,v])=>`<option value="${k}"${pr.status===k?' selected':''}>${v.label}</option>`).join('')}
+      </select>
+      <button onclick="deletePR(${pr.id})" style="background:transparent;border:1px solid var(--border);color:var(--text3);padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;font-family:'DM Mono',monospace">✕</button>
+    </div>`;
+  }).join('');
+  renderPROrgStats();
+  const badge=document.getElementById('pr-count-badge');
+  if(badge)badge.textContent=prs.length;
+}
+
+function renderPROrgStats(){
+  const el=document.getElementById('pr-org-stats');
+  if(!el)return;
+  el.innerHTML=ORGS.map(o=>{
+    const orgPRs=prs.filter(p=>p.name===o.name||p.org===o.name);
+    const merged=orgPRs.filter(p=>p.status==='merged').length;
+    return `<div style="background:var(--bg2);border:1px solid var(--border);border-left:3px solid ${o.color};border-radius:8px;padding:12px">
+      <div style="font-size:12px;font-weight:600;color:${o.color};margin-bottom:6px">${o.name}</div>
+      <div style="font-size:20px;font-weight:700;color:var(--text);font-family:'Syne',sans-serif">${orgPRs.length}</div>
+      <div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace">${merged} merged</div>
+    </div>`;
+  }).join('');
+}
+
+// ── STATS ──
+function calcStats(){
+  let total=0,done=0;
+  const phaseStats={1:{t:0,d:0},2:{t:0,d:0},3:{t:0,d:0},4:{t:0,d:0}};
+  const weeksComplete=new Set();
+  MONTHS.forEach(m=>{
+    m.weeks.forEach(w=>{
+      let allDone=true;
+      w.tasks.forEach((_,i)=>{
+        total++;phaseStats[m.phase].t++;
+        if(isTaskDone(w.id,i)){done++;phaseStats[m.phase].d++;}
+        else allDone=false;
+      });
+      if(allDone&&w.tasks.length>0)weeksComplete.add(w.id);
+    });
+  });
+  const orgSet=new Set();
+  prs.forEach(p=>{if(p.status==='merged'||p.status==='open'||p.status==='review')orgSet.add(p.org);});
+  return{total,done,phaseStats,weeksComplete,orgsActive:orgSet.size};
+}
+
+function updateAllStats(){
+  const s=calcStats();
+  const pct=s.total?Math.round(s.done/s.total*100):0;
+  const ob=document.getElementById('overall-bar');
+  if(ob)ob.style.width=pct+'%';
+  const pl=document.getElementById('pct-label');
+  if(pl)pl.textContent=pct+'%';
+  const dc=document.getElementById('done-count');
+  if(dc)dc.textContent=s.done;
+  const tc=document.getElementById('total-count');
+  if(tc)tc.textContent=s.total;
+  const wl=document.getElementById('weeks-left');
+  if(wl)wl.textContent=48-s.weeksComplete.size;
+  const kd=document.getElementById('kpi-done');
+  if(kd)kd.textContent=s.done;
+  const kw=document.getElementById('kpi-weeks');
+  if(kw)kw.textContent=s.weeksComplete.size;
+  const kp=document.getElementById('kpi-prs');
+  if(kp)kp.textContent=prs.length;
+  const ko=document.getElementById('kpi-orgs');
+  if(ko)ko.textContent=s.orgsActive+'/5';
+  const pb=document.getElementById('pr-count-badge');
+  if(pb)pb.textContent=prs.length;
+  [1,2,3,4].forEach(p=>{
+    const ps=s.phaseStats[p];
+    const pp=ps.t?Math.round(ps.d/ps.t*100):0;
+    const bar=document.getElementById('ph'+p+'-bar');
+    const pct2=document.getElementById('ph'+p+'-pct');
+    if(bar)bar.style.width=pp+'%';
+    if(pct2)pct2.textContent=pp+'%';
+  });
+  updateSkillBars(s);
+}
+
+// ── WEEK CARD ──
+function updateWeekCard(weekId){
+  const card=document.getElementById('card-'+weekId);
+  if(!card)return;
+  const month=MONTHS.find(m=>m.weeks.find(w=>w.id===weekId));
+  if(!month)return;
+  const week=month.weeks.find(w=>w.id===weekId);
+  let doneCount=0;
+  week.tasks.forEach((_,i)=>{
+    const check=document.getElementById('chk-'+weekId+'-'+i);
+    const txt=document.getElementById('txt-'+weekId+'-'+i);
+    const dot=document.getElementById('dot-'+weekId+'-'+i);
+    const done=isTaskDone(weekId,i);
+    if(check)check.className='task-check'+(done?' checked':'');
+    if(txt)txt.className='task-text'+(done?' done-text':'');
+    if(dot)dot.className='week-dot'+(done?' done':'');
+    if(done)doneCount++;
+  });
+  const prog=document.getElementById('wprog-'+weekId);
+  if(prog)prog.textContent=doneCount+'/'+week.tasks.length;
+  const allDone=doneCount===week.tasks.length&&week.tasks.length>0;
+  const isOpen=card.classList.contains('open');
+  card.className='week-card'+(isOpen?' open':'')+(allDone?' all-done':'');
+  // update month progress
+  const mDone=month.weeks.filter(w=>w.tasks.every((_,i)=>isTaskDone(w.id,i))).length;
+  const mp=document.getElementById('mprog-'+month.id);
+  if(mp)mp.textContent=mDone+'/'+month.weeks.length+' weeks';
+}
+
+// ── ROADMAP RENDER ──
+function renderRoadmap(){
+  const container=document.getElementById('roadmap-content');
+  if(!container)return;
+  container.innerHTML='';
+  MONTHS.forEach(m=>{
+    const sec=document.createElement('div');
+    sec.className='month-section';
+    sec.id='month-'+m.id;
+    sec.dataset.phase='phase'+m.phase;
+    const phaseLabels={1:'Phase 1',2:'Phase 2',3:'Phase 3',4:'Phase 4'};
+    const phaseColors={1:'var(--purple)',2:'var(--teal)',3:'var(--blue)',4:'var(--amber)'};
+    const pc=phaseColors[m.phase];
+    const pl=phaseLabels[m.phase];
+    const weeksDone=m.weeks.filter(w=>w.tasks.every((_,i)=>isTaskDone(w.id,i))&&w.tasks.length>0).length;
+    sec.innerHTML=`<div class="month-header-row" onclick="toggleMonth('month-${m.id}')">
+      <span class="month-num">M${m.id.toString().padStart(2,'0')}</span>
+      <span class="month-name">Month ${m.id} — ${m.name}</span>
+      <span class="month-num" style="color:${pc};border-color:${pc}44;background:transparent">${pl}</span>
+      <span class="month-prog" id="mprog-${m.id}">${weeksDone}/${m.weeks.length} weeks</span>
+      <span class="month-toggle">▾</span>
+    </div>`;
+    const weeksContainer=document.createElement('div');
+    weeksContainer.className='weeks-container';
+    m.weeks.forEach(w=>{
+      const doneCount=w.tasks.filter((_,i)=>isTaskDone(w.id,i)).length;
+      const allDone=doneCount===w.tasks.length&&w.tasks.length>0;
+      const card=document.createElement('div');
+      card.className='week-card'+(allDone?' all-done':'');
+      card.id='card-'+w.id;
+      const dotsHtml=w.tasks.map((_,i)=>`<span class="week-dot${isTaskDone(w.id,i)?' done':''}" id="dot-${w.id}-${i}"></span>`).join('');
+      card.innerHTML=`<div class="week-header-row" onclick="toggleWeek('${w.id}')">
+        <span class="week-label-pill" style="background:${w.color}22;color:${w.color};border:1px solid ${w.color}44">${w.label}</span>
+        <span class="week-focus">${w.focus}</span>
+        <span class="week-progress-mini"><span class="week-dots">${dotsHtml}</span><span id="wprog-${w.id}">${doneCount}/${w.tasks.length}</span></span>
+        <span class="week-chevron">▾</span>
+      </div>`;
+      const body=document.createElement('div');
+      body.className='week-body';
+      w.tasks.forEach((t,i)=>{
+        const done=isTaskDone(w.id,i);
+        const item=document.createElement('div');
+        item.className='task-item';
+        item.onclick=()=>toggleTask(w.id,i);
+        item.innerHTML=`<div class="task-check${done?' checked':''}" id="chk-${w.id}-${i}"></div>
+          <span class="task-text${done?' done-text':''}" id="txt-${w.id}-${i}">${t}</span>`;
+        body.appendChild(item);
+      });
+      if(w.resources&&w.resources.length>0){
+        const resDiv=document.createElement('div');
+        resDiv.className='week-resources';
+        resDiv.innerHTML=`<div class="wr-label">Resources</div><div class="resource-links">${w.resources.map(r=>`<a href="${r.u}" target="_blank" class="res-link">${r.n}</a>`).join('')}</div>`;
+        body.appendChild(resDiv);
+      }
+      if(w.milestone){
+        const mb=document.createElement('div');
+        mb.className='milestone-banner';
+        mb.innerHTML=`<strong>Milestone</strong>${w.milestone}`;
+        body.appendChild(mb);
+      }
+      card.appendChild(body);
+      weeksContainer.appendChild(card);
+    });
+    sec.appendChild(weeksContainer);
+    container.appendChild(sec);
+  });
+}
+
+function toggleWeek(id){document.getElementById('card-'+id)?.classList.toggle('open');}
+function toggleMonth(id){document.getElementById(id)?.classList.toggle('collapsed');}
+function scrollToMonth(n){document.getElementById('month-'+n)?.scrollIntoView({behavior:'smooth',block:'start'});}
+
+function filterMonths(filter,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.month-section').forEach(sec=>{
+    sec.style.display=(filter==='all'||sec.dataset.phase===filter)?'':'none';
+  });
+}
+
+// ── ORGS RENDER ──
+function renderOrgs(){
+  const grid=document.getElementById('orgs-grid');
+  if(!grid||grid.hasChildNodes())return;
+  ORGS.forEach(o=>{
+    const card=document.createElement('div');
+    card.className='org-card';
+    const yearBg=o.year===1?'var(--blue-dim)':'var(--amber-dim)';
+    const yearColor=o.year===1?'var(--blue)':'var(--amber)';
+    card.innerHTML=`<div class="org-card-top">
+      <div class="year-target" style="background:${yearBg};color:${yearColor}">Year ${o.year} target</div>
+      <div class="org-card-name" style="color:${o.color}">${o.name}</div>
+      <div class="org-card-sub">${o.sub}</div>
+      <div class="org-card-badges">${o.badges.map(b=>`<span class="org-badge" style="background:${b.c}22;color:${b.c}">${b.l}</span>`).join('')}</div>
+    </div>
+    <div class="org-card-body">
+      <div class="org-meta-row"><span class="org-meta-label">Languages</span>${o.langs.map(l=>`<span class="skill-tag">${l}</span>`).join('')}</div>
+      <div class="org-meta-row"><span class="org-meta-label">Difficulty</span><span style="font-size:12px;color:var(--text2)">${o.difficulty}</span></div>
+      <div class="org-meta-row"><span class="org-meta-label">Resume value</span><span style="font-size:12px;color:var(--text2)">${o.resume}</span></div>
+      <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin:10px 0 4px;text-transform:uppercase;letter-spacing:0.06em">Skills to build</div>
+      <div class="skill-tags">${o.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>
+      <div class="org-links">${o.links.map(l=>`<a href="${l.u}" target="_blank" class="res-link">${l.n}</a>`).join('')}</div>
+    </div>`;
+    grid.appendChild(card);
+  });
+  // org strip on dashboard
+  const strip=document.getElementById('org-strip-dash');
+  if(strip&&!strip.hasChildNodes()){
+    ORGS.forEach(o=>{
+      const pill=document.createElement('div');
+      pill.className='org-pill';
+      pill.onclick=()=>showPanel('orgs',document.querySelector('.nav-item:nth-child(7)'));
+      pill.style.cursor='pointer';
+      pill.innerHTML=`<div class="org-dot" style="background:${o.color}"></div>${o.name}<span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-left:4px">Y${o.year}</span>`;
+      strip.appendChild(pill);
+    });
+  }
+}
+
+// ── RESOURCES RENDER ──
+function renderResources(){
+  const grid=document.getElementById('resources-grid');
+  if(!grid||grid.hasChildNodes())return;
+  RESOURCES.forEach(cat=>{
+    const card=document.createElement('div');
+    card.className='res-category';
+    card.innerHTML=`<div class="res-cat-header">
+      <div class="res-cat-icon" style="background:${cat.color}22">${cat.icon}</div>
+      <div class="res-cat-title">${cat.cat}</div>
+    </div>
+    <div class="res-list">${cat.items.map(r=>`<a href="${r.u}" target="_blank" class="res-item">
+      <span class="res-item-name">${r.n}</span>
+      <span class="res-item-type">${r.t}</span>
+    </a>`).join('')}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ── SKILLS ──
+function renderSkillCards(){
+  const grid=document.getElementById('skills-grid');
+  if(!grid)return;
+  grid.innerHTML='';
+  SKILLS.forEach((sk,idx)=>{
+    const card=document.createElement('div');
+    card.className='skill-card';
+    card.innerHTML=`<div class="skill-name" style="color:${sk.color}">${sk.name}<span class="skill-level" id="sklbl-${idx}" style="color:var(--text3)">0%</span></div>
+      <div class="skill-bar"><div class="skill-fill" id="skbar-${idx}" style="background:${sk.color};width:0%"></div></div>
+      <div class="skill-desc">${sk.desc}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function updateSkillBars(){
+  SKILLS.forEach((sk,idx)=>{
+    let skTotal=0,skDone=0;
+    MONTHS.forEach(m=>{
+      if(!sk.months.includes(m.id))return;
+      m.weeks.forEach(w=>{w.tasks.forEach((_,i)=>{skTotal++;if(isTaskDone(w.id,i))skDone++;});});
+    });
+    const pct=skTotal?Math.round(skDone/skTotal*100):0;
+    const bar=document.getElementById('skbar-'+idx);
+    const lbl=document.getElementById('sklbl-'+idx);
+    if(bar)bar.style.width=pct+'%';
+    if(lbl)lbl.textContent=pct+'%';
+  });
+}
+
+// ── NAV ──
+function showPanel(name,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const panel=document.getElementById('panel-'+name);
+  if(panel)panel.classList.add('active');
+  if(el)el.classList.add('active');
+  const ms=document.getElementById('main-scroll');
+  if(ms)ms.scrollTo(0,0);
+  // lazy render
+  if(name==='prs')renderPRList();
+  if(name==='orgs')renderOrgs();
+  if(name==='resources')renderResources();
+}
+
+function resetAll(){
+  if(confirm('Reset ALL progress and PR log? This cannot be undone.')){
+    state={};prs=[];save();savePRs();location.reload();
+  }
+}
+
+// ── INIT ──
+renderRoadmap();
+renderOrgs();
+renderResources();
+renderSkillCards();
+renderPRList();
+updateAllStats();
+</script>
+</body>
+</html>
